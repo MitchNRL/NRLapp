@@ -39,3 +39,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## This project: NRL Driver
+
+- Design source of truth: the NRL Driver design system (tokens, components, rules). `src/theme/colors.ts` is generated from its `tokens.json`; don't hand-edit colours.
+- Back end: the company's existing Supabase project (shared with the NRL dashboard). Follow the "NRL Driver app: Supabase technical spec". Check the dashboard's existing tables before creating new ones.
+- Sample data lives only in `src/data/sample.ts`; screens read through `src/store/app.ts`.
+- Keep the rules in README "Design rules kept in code": hold-to-confirm for timestamped records, 48/56/64 px targets, SOS never waits for Face ID or signal, sign-in always dark.
+- Australian English in all copy.

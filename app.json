@@ -1,13 +1,19 @@
 {
   "expo": {
-    "name": "NRLapp",
-    "slug": "NRLapp",
+    "name": "NRL Driver",
+    "slug": "nrl-driver",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "au.com.nrlogistics.driver",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "NRL Driver shares your location with dispatch while you are clocked on.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "NRL Driver keeps sharing your location with dispatch while you are clocked on, even with the screen locked. It stops when you clock off.",
+        "NSFaceIDUsageDescription": "Unlock NRL Driver with Face ID instead of your password."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +22,25 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "au.com.nrlogistics.driver",
+      "userInterfaceStyle": "automatic"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock NRL Driver with Face ID instead of your password."
+        }
+      ]
+    ],
+    "scheme": "nrldriver",
+    "backgroundColor": "#060B14"
   }
 }
