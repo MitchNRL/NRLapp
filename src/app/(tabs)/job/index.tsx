@@ -1,50 +1,92 @@
+import { View } from 'react-native';
 import { router } from 'expo-router';
-import { useApp, stopState } from '@/store/app';
-import { AppHeader, Screen } from '@/components/Chrome';
-import { Button } from '@/components/Buttons';
-import { JobProgress, StopCard } from '@/components/Job';
-import { Card, SystemBanner } from '@/components/ui';
+import { fonts, onPhoto, radius, space, useTheme } from '@/theme';
+import { useApp } from '@/store/app';
+import { PhotoHeader, PhotoOverline, PhotoScreen, PhotoTopBar } from '@/components/Chrome';
+import { Button, HoldToConfirm, RoundButton } from '@/components/Buttons';
+import { Segments, useElapsed } from '@/components/Job';
+import { Icon } from '@/components/Icon';
+import { Card, SectionTitle, StatusBadge, SystemBanner, Text } from '@/components/ui';
 import { todayShift } from '@/data/sample';
 
-/** The run overview: every stop in its fixed order, with the next one ready to start. */
-export default function JobRun() {
-  const status = useApp((s) => s.shift.status);
+/** The run: progress on the photo, the next stop, and the stops still to go. */
+export default function RunOverview() {
+  const { c } = useTheme();
+  const shift = useApp((s) => s.shift);
   const stops = useApp((s) => s.stops);
   const current = useApp((s) => s.current);
   const online = useApp((s) => s.online);
   const outbox = useApp((s) => s.outbox);
   const arrive = useApp((s) => s.arrive);
-  const allDone = current >= stops.length;
+  const clockOn = useApp((s) => s.clockOn);
+  const explained = useApp((s) => s.locationExplained);
+  const elapsed = useElapsed(shift.clockOnAt);
+  const next = stops[current];
+  const left = stops.length - current;
+  const on = shift.status === 'on';
 
   return (
-    <Screen tabs header={<AppHeader subtitle={`${stops.length} stops · ${todayShift.depot} depot`} title={todayShift.run} />}>
-      {status === 'pre' ? (
-        <SystemBanner kind="tracking" title="Not clocked on yet" detail="Hold to clock on from Home to start the run" />
-      ) : !online ? (
-        <SystemBanner kind="offline" title={`No signal · ${outbox} ${outbox === 1 ? 'change' : 'changes'} waiting`} detail={`Saved on this phone. ${outbox === 1 ? 'It sends' : 'They send'} when you’re back in range.`} />
-      ) : status === 'on' ? (
-        <SystemBanner kind="tracking" title="Location sharing on" detail="Until you clock off" />
-      ) : (
-        <SystemBanner kind="synced" title="Shift finished" detail="All records sent" />
-      )}
-      <Card><JobProgress done={Math.min(current, stops.length)} total={stops.length} eta={`Finish ≈ ${todayShift.end}`} /></Card>
-      {status === 'on' && allDone ? (
-        <Button size="hero" icon="clock" onPress={() => router.push('/job/finish')}>Finish shift</Button>
+    <PhotoScreen header={
+      <PhotoHeader photo="bluehour" height={368} imageTop={-8} top={<PhotoTopBar title={todayShift.run} subtitle={`${todayShift.depot} depot`} />}>
+        {on ? <PhotoOverline live>On shift · {elapsed}</PhotoOverline> : <PhotoOverline>{shift.status === 'done' ? 'Shift finished' : `Starts ${todayShift.start}`}</PhotoOverline>}
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 4 }}>
+          <Text color={onPhoto.ink} style={{ fontFamily: fonts.display, fontSize: 60, lineHeight: 62, fontVariant: ['tabular-nums'] }}>
+            {current}<Text color="rgba(255,255,255,0.55)" style={{ fontFamily: fonts.display, fontSize: 60, lineHeight: 62 }}> / {stops.length}</Text>
+          </Text>
+          <Text variant="label" color="rgba(255,255,255,0.85)" style={{ fontSize: 17 }}>stops done</Text>
+        </View>
+        <View style={{ marginTop: 12 }}><Segments done={current} total={stops.length} /></View>
+        <Text variant="body" color={onPhoto.muted} style={{ marginTop: 10 }}>{left} to go · finish ≈ {todayShift.end}</Text>
+      </PhotoHeader>
+    }>
+      {!online && on ? <SystemBanner kind="offline" title={`No signal · ${outbox} ${outbox === 1 ? 'change' : 'changes'} waiting`} detail="Saved on this phone. They send by themselves when you’re back in range." /> : null}
+
+      {shift.status === 'pre' ? (
+        <Card style={{ gap: space[3] }}>
+          <Text variant="label" style={{ fontSize: 17 }}>Clock on to start the run</Text>
+          <HoldToConfirm label="Hold to clock on" doneLabel="Clocked on" icon="clock" onConfirm={() => { if (explained) clockOn(); else router.push('/location'); }} />
+        </Card>
       ) : null}
-      {stops.map((stop, i) => {
-        const state = stopState(i, current);
-        return (
-          <StopCard key={stop.seq} stop={stop} state={state}>
-            {state === 'current' && status === 'on' ? (
-              stop.arrivedAt ? (
-                <Button size="hero" icon="check" onPress={() => router.push('/job/stop')}>Record returns</Button>
-              ) : (
-                <Button size="hero" icon="mapPin" onPress={() => { arrive(); router.push('/job/stop'); }}>I’ve arrived</Button>
-              )
-            ) : null}
-          </StopCard>
-        );
-      })}
-    </Screen>
+
+      {on && next ? (
+        <Card style={{ padding: 18 }}>
+          {next.arrivedAt
+            ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="check" size={14} strokeWidth={2.6} color={c.success} /><Text variant="overline" color={c.success}>Arrived · stop {next.seq}</Text></View>
+            : <Text variant="overline" color={c.accent}>Next · stop {next.seq}</Text>}
+          <Text variant="section" style={{ fontSize: 24, lineHeight: 30, marginTop: 6 }}>{next.customer}</Text>
+          <Text variant="body" color={c.inkMuted} style={{ marginTop: 4 }}>{next.window}{next.note ? ` · ${next.note}` : ''} · {next.address}</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: space[4] }}>
+            {next.arrivedAt
+              ? <Button style={{ flex: 1 }} icon="crate" onPress={() => router.push('/job/stop')}>Record returns</Button>
+              : <Button style={{ flex: 1 }} icon="mapPin" onPress={arrive}>I’ve arrived</Button>}
+            <RoundButton icon="phone" label="Call the site" />
+          </View>
+        </Card>
+      ) : null}
+
+      {on && !next ? (
+        <Card style={{ gap: space[3] }}>
+          <Text variant="section">All stops done</Text>
+          <Button icon="clock" onPress={() => router.push('/job/finish')}>Finish shift</Button>
+        </Card>
+      ) : null}
+
+      <SectionTitle right={current > 0 ? <StatusBadge>{`${current} done`}</StatusBadge> : undefined}>Still to go</SectionTitle>
+      <View style={{ paddingHorizontal: 4 }}>
+        {stops.slice(on ? current + 1 : current).map((s) => (
+          <View key={s.seq} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, borderBottomWidth: 1, borderBottomColor: c.line }}>
+            <View style={{ width: 30, height: 26, borderRadius: 7, backgroundColor: c.lens, alignItems: 'center', justifyContent: 'center', transform: [{ skewX: '-14deg' }] }}>
+              <Text variant="caption" color={c.inkMuted} style={{ fontFamily: fonts.bold, transform: [{ skewX: '14deg' }] }}>{s.seq}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text variant="label" numberOfLines={1} style={{ fontSize: 16, lineHeight: 21 }}>{s.customer}</Text>
+              <Text variant="caption" color={c.inkMuted}>{s.address}</Text>
+            </View>
+            <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 24, fontVariant: ['tabular-nums'] }}>{s.window.slice(0, 5)}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={{ height: radius.sm }} />
+    </PhotoScreen>
   );
 }

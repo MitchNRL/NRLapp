@@ -1,7 +1,11 @@
 import { Stack } from 'expo-router';
-import { useTheme } from '@/theme';
+import { ThemeProvider } from '@/theme';
 
+/** SOS is always dark, whatever the Display setting: it's an emergency surface. */
 export default function SosLayout() {
-  const { c } = useTheme();
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, gestureEnabled: false }} />;
+  return (
+    <ThemeProvider force="dark">
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#070809' }, gestureEnabled: false }} />
+    </ThemeProvider>
+  );
 }

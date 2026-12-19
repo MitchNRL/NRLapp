@@ -1,18 +1,21 @@
-import { BackHeader, Screen } from '@/components/Chrome';
-import { ListGroup, ListRow, Overline } from '@/components/ui';
+import { Linking } from 'react-native';
+import { Screen } from '@/components/Chrome';
+import { ListGroup, ListRow, Overline, StatusBadge } from '@/components/ui';
 import { contacts, documents } from '@/data/sample';
 
 export default function Documents() {
   return (
-    <Screen tabs header={<BackHeader subtitle="More" title="Documents" />}>
+    <Screen title="Documents and contacts">
       <Overline>Contacts</Overline>
       <ListGroup>
-        {contacts.map((k) => <ListRow key={k.id} icon={k.id === 'depot' ? 'mapPin' : 'phone'} title={k.title} detail={k.detail} />)}
+        {contacts.map((x, i) => (
+          <ListRow key={x.id} first={i === 0} icon={x.id === 'depot' ? 'mapPin' : 'phone'} title={x.title} detail={x.detail}
+            right={x.id === 'depot' ? undefined : <StatusBadge tone="accent">Call</StatusBadge>} onPress={() => Linking.openURL(`tel:${x.phone}`)} />
+        ))}
       </ListGroup>
       <Overline>Documents</Overline>
       <ListGroup>
-        {/* Opened from Supabase Storage through a short-lived signed URL. */}
-        {documents.map((d) => <ListRow key={d.id} icon={d.icon} title={d.title} detail={d.detail} onPress={() => {}} />)}
+        {documents.map((x, i) => <ListRow key={x.id} first={i === 0} icon={x.icon} title={x.title} detail={x.detail} onPress={() => {}} />)}
       </ListGroup>
     </Screen>
   );

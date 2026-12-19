@@ -17,6 +17,9 @@ export const fonts = {
 
 /** Type scale from the design system (tokens.json → type). */
 export const type = {
+  hero: { fontFamily: fonts.display, fontSize: 72, lineHeight: 76, fontVariant: ['tabular-nums'] },
+  heading: { fontFamily: fonts.bold, fontSize: 34, lineHeight: 40, letterSpacing: -1 },
+  section: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
   displayXl: { fontFamily: fonts.display, fontSize: 48, lineHeight: 52, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
   displayLg: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40 },
   displayMd: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
@@ -30,7 +33,7 @@ export const type = {
 export type TypeName = keyof typeof type;
 
 export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 } as const;
-export const radius = { sm: 8, md: 12, lg: 18, xl: 28, pill: 999 } as const;
+export const radius = { sm: 8, md: 12, lg: 18, card: 24, xl: 28, pill: 999 } as const;
 /** Touch targets: drivers use the app one-handed, with gloves, on a mounted phone. */
 export const size = { hitMin: 48, hitPrimary: 56, hitHero: 64, iconMd: 22, navHeight: 72 } as const;
 
@@ -53,9 +56,14 @@ export function useTheme() {
 /** Card shadow, approximated for native from the design system's shadow-card. */
 export function cardShadow(name: ThemeName) {
   return name === 'dark'
-    ? { shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 }
-    : { shadowColor: '#06111F', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 };
+    ? {}
+    : { shadowColor: '#09101C', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 10 }, elevation: 2 };
 }
-export function accentShadow(c: Palette) {
-  return { shadowColor: c.accent, shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 };
-}
+/** shadow-primary: lifts the pill primary button off photos and cards. */
+export const primaryShadow = { shadowColor: '#000', shadowOpacity: 0.28, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 6 } as const;
+/** shadow-raised: the floating tab bar and sheets. */
+export const raisedShadow = { shadowColor: '#000', shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 12 }, elevation: 12 } as const;
+/** Kept for older call sites; the new look lifts the primary button with primaryShadow instead. */
+export function accentShadow(_c?: Palette) { return primaryShadow; }
+/** What sits on a photo is always white, whatever the theme. */
+export const onPhoto = { ink: '#FFFFFF', muted: 'rgba(255,255,255,0.8)', over: 'rgba(255,255,255,0.78)', glass: 'rgba(255,255,255,0.16)', live: '#3DDC97' } as const;

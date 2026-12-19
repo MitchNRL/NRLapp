@@ -1,34 +1,27 @@
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { router } from 'expo-router';
-import { space, useTheme } from '@/theme';
-import { BackHeader, Screen } from '@/components/Chrome';
-import { Button } from '@/components/Buttons';
-import { Icon } from '@/components/Icon';
+import { space } from '@/theme';
+import { Call000, SosFrame } from '@/components/Sos';
 import { SosHold } from '@/components/Job';
 import { Text } from '@/components/ui';
-import { todayShift } from '@/data/sample';
 
 /** Step 1: hold for 2 seconds. Nothing is sent until the driver chooses what happened. */
 export default function SosStart() {
-  const { c } = useTheme();
   return (
-    <Screen scroll={false}
-      header={<BackHeader close danger sos={false} subtitle={`${todayShift.run} · ${todayShift.truck}`} title="Emergency" onBack={() => router.dismiss()} />}
-      footer={
-        <>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
-            <Icon name="mapPin" size={16} color={c.inkMuted} />
-            <Text variant="body" color={c.inkMuted}>Your location is shared · ±8 m</Text>
-          </View>
-          <Button variant="danger" size="hero" icon="phone" onPress={() => Linking.openURL('tel:000')}>Call 000: someone is hurt</Button>
-        </>
-      }>
-      <Text variant="bodyLg" color={c.inkMuted} style={{ textAlign: 'center', marginTop: space[4] }}>
-        Press and hold for 2 seconds.{'\n'}Nothing is sent until you choose what happened.
-      </Text>
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <SosHold onTrigger={() => router.push('/sos/category')} />
-      </View>
-    </Screen>
+    <SosFrame label="Emergency" onClose={() => router.dismiss()} bottom={<Call000 />}>
+      <Svg pointerEvents="none" width={520} height={520} style={{ position: 'absolute', alignSelf: 'center', top: 150 }}>
+        <Defs>
+          <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#E5333B" stopOpacity={0.28} /><Stop offset="1" stopColor="#E5333B" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="520" height="520" fill="url(#glow)" />
+      </Svg>
+      <Text variant="heading" color="#FFFFFF" style={{ marginTop: space[8] }}>Need help now?</Text>
+      <Text variant="bodyLg" color="rgba(255,255,255,0.72)" style={{ marginTop: 8 }}>Hold the button. Nothing is sent until you choose what happened.</Text>
+      <View style={{ marginTop: space[8] }}><SosHold onTrigger={() => router.push('/sos/category')} /></View>
+      <Text variant="body" color="rgba(255,255,255,0.6)" style={{ textAlign: 'center', marginTop: space[6] }}>Goes to 24/7 dispatch and the fleet manager{'\n'}with your name, run and location.</Text>
+    </SosFrame>
   );
 }

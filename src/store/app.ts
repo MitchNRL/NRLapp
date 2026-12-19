@@ -34,6 +34,10 @@ type AppState = {
   outbox: number;
 
   shift: { status: ShiftStatus; clockOnAt?: Date; clockOffAt?: Date };
+  /** Demo switch: today is a rest day (Home shows the next shift). */
+  restDay: boolean;
+  /** Prime movers and trailers ticked at clock off. Empty until the driver enters them. */
+  vehicles: { primeMovers: string[]; trailers: string[] };
   stops: Stop[];
   /** Index into stops of the stop the driver is at or heading to. */
   current: number;
@@ -52,6 +56,8 @@ type AppState = {
   finishWelcome: () => void;
   explainLocation: () => void;
   setOnline: (online: boolean) => void;
+  setRestDay: (v: boolean) => void;
+  setVehicles: (patch: Partial<AppState['vehicles']>) => void;
   clockOn: () => void;
   arrive: () => void;
   completeStop: (crates: number, pallets: number) => void;
@@ -75,9 +81,11 @@ export const useApp = create<AppState>()((set) => ({
   online: true,
   outbox: 0,
   shift: { status: 'pre' },
+  restDay: false,
+  vehicles: { primeMovers: [], trailers: [] },
   stops: freshStops(),
   current: 0,
-  leave: [{ id: 'l0', dates: 'Mon 12 – Fri 16 Jan', detail: 'Annual leave · 5 days', status: 'pending' }, ...leaveHistory],
+  leave: [{ id: 'l0', dates: 'Mon 11 – Fri 15 Jan', detail: 'Annual leave · 5 days', status: 'pending' }, ...leaveHistory],
   sos: {},
   settings: { theme: 'auto', notify: { roster: true, leave: true, news: true, licences: true }, faceId: true, relock: '15m' },
 
@@ -86,6 +94,8 @@ export const useApp = create<AppState>()((set) => ({
   finishWelcome: () => set({ seenWelcome: true }),
   explainLocation: () => set({ locationExplained: true }),
   setOnline: (online) => set((s) => ({ online, outbox: online ? 0 : s.outbox })),
+  setRestDay: (restDay) => set({ restDay }),
+  setVehicles: (patch) => set((s) => ({ vehicles: { ...s.vehicles, ...patch } })),
 
   clockOn: () => set((s) => ({ shift: { status: 'on', clockOnAt: new Date() }, ...record(s) })),
   arrive: () =>
@@ -104,14 +114,14 @@ export const useApp = create<AppState>()((set) => ({
   requestLeave: (type, first, last, days) =>
     set((s) => ({
       leave: [
-        { id: `l${Date.now()}`, dates: `${first} – ${last}`, detail: `${LEAVE_LABEL[type]} · ${days} days`, status: 'pending' },
+        { id: `l${Date.now()}`, dates: first === last ? first : `${first} – ${last}`, detail: `${LEAVE_LABEL[type]} · ${days} ${days === 1 ? 'day' : 'days'}`, status: 'pending' },
         ...s.leave,
       ],
       ...record(s),
     })),
   sendSos: (category, viaText) => set({ sos: { category, sentAt: hhmm(), viaText } }),
   updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
-  resetDemo: () => set({ shift: { status: 'pre' }, stops: freshStops(), current: 0, outbox: 0, online: true, sos: {} }),
+  resetDemo: () => set({ shift: { status: 'pre' }, stops: freshStops(), current: 0, outbox: 0, online: true, sos: {}, vehicles: { primeMovers: [], trailers: [] }, restDay: false }),
 }));
 
 /** Derived: state of each stop for the cards. */

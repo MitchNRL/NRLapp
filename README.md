@@ -2,7 +2,7 @@
 
 The iOS and Android app for National Refrigerated Logistics drivers and on-site mechanics. Built with Expo (SDK 58), Expo Router and TypeScript.
 
-**This is the first build: every screen works, on sample data.** Nothing talks to Supabase yet. Sign in with any email and password.
+**Every screen works, on sample data, in the new look** (photo headers, pill buttons, floating glass tab bar), matching the *NRL Driver core screens* design. Nothing talks to Supabase yet. Sign in with any email and password.
 
 ## Run it on your phone
 
@@ -16,10 +16,11 @@ The iOS and Android app for National Refrigerated Logistics drivers and on-site 
 
 ## Try these
 
-- **A whole shift:** Hold to clock on → read the location screen → Open job → I've arrived → record crates and pallets → Complete stop (×11) → Hold to clock off.
+- **A whole shift:** Hold to clock on → read the location screen → I've arrived → Record returns (tap the crate number to type it) → Complete stop (×11) → tick the prime movers and trailers you used → Hold to clock off.
 - **SOS:** the SOS button in any header → hold for 2 seconds → pick what happened.
 - **No signal:** More → *Pretend there's no signal*. Actions now wait in the outbox, and SOS falls back to a text message.
 - **Daylight mode:** More → Display → Daylight (Auto follows the phone).
+- **Rest day:** More → *Today is a rest day*.
 - **Start again:** More → *Start the demo shift again*.
 
 ## Where things are
@@ -29,18 +30,23 @@ The iOS and Android app for National Refrigerated Logistics drivers and on-site 
 | `src/app/` | Every screen. Each file is a route (Expo Router). |
 | `src/app/(tabs)/` | The five tabs: Home, Roster, Job, Leave, More, each with its own stack. |
 | `src/app/sos/` | The SOS flow, shown full screen over everything. |
-| `src/components/` | The design system's components in React Native: buttons, hold-to-confirm, stop cards, bottom nav. |
+| `src/components/` | The design system's components in React Native: photo header, pill buttons, hold-to-confirm, keypad and stepper, fleet picker, glass tab bar, SOS frame. |
 | `src/theme/` | Colours, type, spacing and sizes from the NRL Driver design system. `colors.ts` is generated from its `tokens.json`. |
 | `src/store/app.ts` | App state (zustand): the shift, stops, returns, leave, SOS, settings, outbox. |
-| `src/data/sample.ts` | All sample data. Values in `[brackets]` are placeholders, including the SOS phone numbers. |
+| `src/data/sample.ts` | All sample data, including the fleet list. Values in `[brackets]` are placeholders, including the SOS phone numbers. |
+| `assets/images/` | The two NRL truck photos for the photo headers, and the colour logo for sign in. |
 
 ## Design rules kept in code
 
-- **Dark by default, daylight for full sun.** Sign in is always dark, with the all-white logo.
+- **Dark by default, daylight for full sun.** Sign in and SOS are always dark. The colour logo appears on sign in only.
+- **Real photos, not art:** the sunrise and blue-hour NRL trucks fade into near-black; text on them is always white.
+- **One pill primary button per screen:** white in Dark and on photos, near-black in Daylight. No light outlines around dark buttons.
 - **Hold, don't tap,** for anything that writes a timestamped record: clock on, clock off, SOS (2 seconds).
-- **Big targets:** 48 px minimum, 56 px for primary buttons, 64 px for clock on/off, Arrived, Complete stop and SOS.
-- **SOS never waits:** not for Face ID, not for signal (text message fallback).
-- **The 14° lean** of the logo shows in the progress segments, stop numbers and the Job button.
+- **Counts are typed, not tapped:** tap the crate number for a big keypad (returns can pass 1,000); +10 / +50 / +100 chips; up to 9999.
+- **Vehicles at clock off only:** prime movers and trailers start empty and are ticked at the end of the shift; clock off is locked until there's one of each.
+- **Big targets:** 48 px minimum, 52–56 px for buttons and steppers, 62 px keypad keys.
+- **SOS never waits:** not for Face ID, not for signal (text message fallback). "Call 000" stays at the bottom until the alert is sent.
+- **The 14° lean** of the logo shows in the progress segments and stop numbers.
 
 ## Next build steps
 
@@ -61,4 +67,5 @@ Background location, Face ID and push need a development build (`eas build --pro
 ```bash
 npm run typecheck
 npx expo export --platform ios   # bundles the app the way a phone loads it
+npx expo export --platform web   # the build used to check the screens against the design
 ```

@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { ThemeProvider, useTheme } from '@/theme';
-import { BackHeader, Screen } from '@/components/Chrome';
-import { AsyncButton } from '@/components/Buttons';
+import { Screen } from '@/components/Chrome';
+import { Button } from '@/components/Buttons';
+import { Confirmation } from '@/components/Job';
 import { Note, Text, TextField } from '@/components/ui';
 
 export default function ForgotPasswordScreen() {
@@ -15,15 +17,24 @@ export default function ForgotPasswordScreen() {
 function ForgotPassword() {
   const { c } = useTheme();
   const [email, setEmail] = useState('');
+  const [state, setState] = useState<'form' | 'sending' | 'sent'>('form');
+  // Supabase: supabase.auth.resetPasswordForEmail(email)
+  const send = () => { setState('sending'); setTimeout(() => setState('sent'), 1200); };
+  const foot = <Note center>No email, or the link doesn’t arrive? Your depot manager can reset your password in the dashboard.</Note>;
+  if (state === 'sent') {
+    return (
+      <Screen sos={false} tabs={false} footer={foot}>
+        <Confirmation title="Check your email" text="If that email has an NRL account, a reset link is on its way. It works for 30 minutes.">
+          <Button onPress={() => router.back()}>Back to sign in</Button>
+        </Confirmation>
+      </Screen>
+    );
+  }
   return (
-    <Screen header={<BackHeader subtitle="Sign in" title="Reset password" sos={false} />}
-      footer={<Note>No email, or the link doesn’t arrive? Your depot manager can reset your password in the dashboard.</Note>}>
-      <Text variant="bodyLg" color={c.ink}>Enter the email for your NRL dashboard account. We’ll send you a link to set a new password.</Text>
+    <Screen title="Reset password" sos={false} tabs={false} footer={foot}>
+      <Text variant="bodyLg" color={c.inkMuted} style={{ marginHorizontal: 4 }}>Enter the email for your NRL dashboard account. We’ll send a link to set a new password.</Text>
       <TextField label="Email" value={email} onChangeText={setEmail} placeholder="you@nrlogistics.com.au" keyboardType="email-address" autoComplete="email" />
-      {/* Supabase: supabase.auth.resetPasswordForEmail(email) */}
-      <AsyncButton icon="arrowRight" loadingLabel="Sending link…" successLabel="Link sent. Check your email" onPress={() => new Promise((r) => setTimeout(r, 1200))}>
-        Send reset link
-      </AsyncButton>
+      <Button icon="mail" loading={state === 'sending'} onPress={send}>{state === 'sending' ? 'Sending…' : 'Send reset link'}</Button>
     </Screen>
   );
 }
